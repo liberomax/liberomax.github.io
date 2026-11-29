@@ -187,6 +187,34 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
 .chart-col-head{font-size:14px;fill:var(--fg)}
 .chart-bar-label{font-size:11px;fill:var(--fg)}
 .chart-legend-strong{font-size:14px;fill:var(--fg)}
+.lb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.lb-card{position:relative;padding:20px 20px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.lb-head h3{margin:0;font-size:26px;font-weight:500;line-height:1.25;letter-spacing:-.02em}
+.lb-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin:4px 0 14px;font-size:14px;line-height:1.5;color:var(--muted)}
+.lb-key{display:inline-flex;gap:14px}.lb-key i{display:inline-block;margin-right:6px;vertical-align:-1px}
+.lb-key .k-base{width:10px;height:10px;border:2px solid var(--muted);border-radius:50%;box-sizing:border-box}.lb-key .k-dyn{width:9px;height:9px;background:var(--accent)}
+.lb-scroll{overflow-y:auto;border-top:1.5px solid var(--fg);scrollbar-width:thin;scrollbar-color:var(--line-strong) var(--soft)}
+.lb-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lb-scroll::-webkit-scrollbar{width:8px}.lb-scroll::-webkit-scrollbar-track{background:var(--soft);border-radius:8px}.lb-scroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
+.lb-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
+.lb-table th{position:sticky;top:0;z-index:1;padding:9px 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-align:right;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--line)}
+.lb-table td{height:46px;padding:0 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.lb-table th:nth-child(2),.lb-table td:nth-child(2){text-align:left}
+.lb-table tbody tr:last-child td{border-bottom:0}.lb-row:hover td{background:var(--soft)}
+.lb-table .lb-rank{width:28px;text-align:center;font-weight:600;color:var(--muted)}.lb-top .lb-rank{color:var(--accent)}
+.lb-name{display:block;font-weight:500}.lb-name sub{font-size:.72em}.lb-link{display:inline-flex;align-items:center;gap:6px;color:var(--fg);text-decoration:none}.lb-link .lb-name{display:inline}.lb-link:hover,.lb-link:focus-visible{color:var(--accent)}.lb-link:hover .lb-name{text-decoration:underline;text-underline-offset:3px}.lb-gh{flex:none;width:13px;height:13px;fill:var(--muted)}.lb-link:hover .lb-gh{fill:var(--accent)}.lb-fam{display:block;font-size:11px;letter-spacing:.05em;color:var(--muted)}
+.lb-dyn{font-weight:700}.lb-base{color:var(--muted)}.lb-delta{color:var(--accent)}
+.lb-table .lb-spark-cell{width:32%;min-width:110px;padding:0 14px}
+.lb-axis{display:flex;justify-content:space-between;font-weight:500;letter-spacing:0}
+.lb-track{position:relative;display:block;height:18px}
+.lb-track:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.lb-gap{position:absolute;top:50%;height:5px;margin-top:-2.5px;background:var(--accent);opacity:.32;border-radius:3px}
+.lb-b{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border:2px solid var(--muted);border-radius:50%;background:var(--bg);box-sizing:border-box}
+.lb-d{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--accent)}
+.lb-foot{margin:10px 2px 0;font-size:13px;color:var(--muted)}
+.lb-submit{margin:22px 0 0;font-size:15px;color:var(--muted)}.lb-submit a{color:var(--accent)}
+@media(max-width:980px){.lb-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.lb-table .lb-spark-cell,.lb-key{display:none}.lb-card{padding:14px 10px 10px}.lb-table td,.lb-table th{padding-left:6px;padding-right:6px}}
 .chart-fallback{margin:0;padding:10px 4px;font-size:14px;line-height:1.6;color:var(--muted)}
 .chart-tip{position:absolute;z-index:5;max-width:320px;padding:9px 12px;font-size:13px;line-height:1.55;color:var(--fg);background:var(--bg);border:1px solid var(--line-strong);border-radius:7px;box-shadow:0 8px 26px rgba(0,0,0,.14);pointer-events:none}
 .chart-tip sub{font-size:.72em}
@@ -208,7 +236,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
     <div class="shell nav">
       <a class="brand" href="#top" aria-label="LIBERO-MAX home"><img src="assets/brand/liberomax_wordmark.svg?v=20260924" width="190" height="25" alt="LIBERO-MAX"></a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#benchmark">benchmark</a><a href="#lineage">construction</a><a href="#results">results</a><a href="#reproduce">reproduce</a><a href="#citation">cite</a>
+        <a href="#leaderboard">leaderboard</a><a href="#benchmark">benchmark</a><a href="#lineage">construction</a><a href="#results">results</a><a href="#reproduce">reproduce</a><a href="#citation">cite</a>
         <a class="nav-code" href="https://github.com/liberomax/LIBERO-MAX" target="_blank" rel="noreferrer">code ↗</a>
         <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme"><span class="theme-glyph" aria-hidden="true">◐</span></button>
       </nav>
@@ -263,9 +291,26 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
       </figure>
     </section>
 
+    <section class="section shell" id="leaderboard">
+      <div class="section-head"><span class="section-index">01</span><div><p class="section-kicker">leaderboard</p><h2>Ranked by success after the change.</h2></div><p class="section-note">Each policy is ranked by Dynamic success. Base is the matched control on the same pairs without the change, and Δ is Dynamic minus Base in points.</p></div>
+      <div class="lb-grid">
+        <div class="lb-card chart-frame" data-chart="board-max">
+          <div class="lb-head"><h3>LIBERO-MAX</h3><p class="lb-meta"><span>All 8,000 Base/Dynamic pairs</span><span class="lb-key"><span><i class="k-base"></i>Base</span><span><i class="k-dyn"></i>Dynamic</span></span></p></div>
+          <div class="lb-body"><p class="chart-fallback">The leaderboard needs JavaScript; the same numbers are in the results below.</p></div>
+          <p class="lb-foot"></p>
+        </div>
+        <div class="lb-card chart-frame" data-chart="board-lite">
+          <div class="lb-head"><h3>LIBERO-MAX Lite</h3><p class="lb-meta"><span>Fixed 800-pair subset, 10% of the rollouts</span><span class="lb-key"><span><i class="k-base"></i>Base</span><span><i class="k-dyn"></i>Dynamic</span></span></p></div>
+          <div class="lb-body"><p class="chart-fallback">The leaderboard needs JavaScript; the same numbers are in the results below.</p></div>
+          <p class="lb-foot"></p>
+        </div>
+      </div>
+      <p class="lb-submit">Each policy name links to its official code on GitHub. To add a policy, open a <a href="https://github.com/liberomax/LIBERO-MAX/issues" target="_blank" rel="noreferrer">GitHub issue</a> with its per-case results on the fixed pairs.</p>
+    </section>
+
     <section class="section shell" id="benchmark">
       <div class="section-head">
-        <span class="section-index">01</span>
+        <span class="section-index">02</span>
         <div><p class="section-kicker">the evaluation gap</p><h2>Same past. Changed present.</h2></div>
         <p class="section-note">Base and Dynamic share the same executed prefix, isolating the outcome effect of adding one event.</p>
       </div>
@@ -301,7 +346,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
     </section>
 
     <section class="section construction-section shell" id="lineage">
-      <div class="section-head"><span class="section-index">02</span><div><p class="section-kicker">benchmark construction</p><h2>From static source cases to changes during execution.</h2></div><p class="section-note">LIBERO-MAX keeps the task substrate fixed, preserves the executed action prefix, and introduces one controlled change after the robot begins acting.</p></div>
+      <div class="section-head"><span class="section-index">03</span><div><p class="section-kicker">benchmark construction</p><h2>From static source cases to changes during execution.</h2></div><p class="section-note">LIBERO-MAX keeps the task substrate fixed, preserves the executed action prefix, and introduces one controlled change after the robot begins acting.</p></div>
       <div class="figure-frame construction-figure"><a href="assets/figures/benchmark_construction.png?v=20261129" target="_blank" rel="noreferrer" aria-label="Open benchmark construction at full size"><img width="2400" height="645" src="assets/figures/benchmark_construction.png?v=20261129" alt="Construction of LIBERO-MAX from LIBERO tasks and selected Plus-derived and PRO-derived source cases"></a></div>
       <div class="construction-summary">
         <p><strong>8,000 source cases become 8,000 matched dynamic evaluations.</strong> The frozen track combines 5,600 Plus-derived and 2,400 PRO-derived cases, then applies one controlled event during policy execution.</p>
@@ -310,7 +355,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
     </section>
 
     <section class="section results-section" id="results"><div class="shell">
-      <div class="section-head"><span class="section-index">03</span><div><p class="section-kicker">main results</p><h2>Online changes break successful episodes.</h2></div><p class="section-note">Fifteen policies are evaluated on the same 8,000 Base/Dynamic pairs, using each policy's released inference settings.</p></div>
+      <div class="section-head"><span class="section-index">04</span><div><p class="section-kicker">main results</p><h2>Online changes break successful episodes.</h2></div><p class="section-note">Fifteen policies are evaluated on the same 8,000 Base/Dynamic pairs, using each policy's released inference settings.</p></div>
       <div class="finding-band"><span class="finding-range">20.8–56.1%</span><p><strong>of Base successes become failures after the event.</strong><br>Across all assigned cases, every policy loses success, with an 11.0–25.7 percentage-point Base-to-Dynamic drop.</p></div>
       <p class="result-summary">The matched comparison holds the task, initial state, policy seed, and executed prefix fixed within each pair. Every policy's paired 95% bootstrap interval for Dynamic minus Base success lies below zero.</p>
       <figure class="result-figure"><div class="figure-frame chart-frame" data-chart="gap"><div class="chart-controls"></div><div class="chart"><img width="2400" height="1298" src="assets/figures/performance_gap.png?v=20261129" alt="Base and Dynamic success rates for all fifteen policies" loading="lazy"></div></div><figcaption><strong>One controlled mid-task change reduces success for every policy.</strong> Open circles mark Base and filled squares Dynamic. Values summarize all 8,000 pairs per policy; hover a row for 95% intervals.</figcaption></figure>
@@ -364,7 +409,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
     </div></section>
 
     <section class="section reproduce-section" id="reproduce"><div class="shell reproduce-grid">
-      <div><span class="section-index">04</span><p class="section-kicker">open benchmark</p><h2>Validate first.<br>Evaluate next.</h2><p>The frozen manifest, source revisions, validation, evaluation launchers, and automated tests are released with the benchmark.</p><div class="hero-actions"><a class="button button-primary" href="https://github.com/liberomax/LIBERO-MAX#quick-start" target="_blank" rel="noreferrer">Full instructions ↗</a><a class="button" href="https://github.com/liberomax/LIBERO-MAX/tree/main/tests" target="_blank" rel="noreferrer">Test coverage ↗</a></div></div>
+      <div><span class="section-index">05</span><p class="section-kicker">open benchmark</p><h2>Validate first.<br>Evaluate next.</h2><p>The frozen manifest, source revisions, validation, evaluation launchers, and automated tests are released with the benchmark.</p><div class="hero-actions"><a class="button button-primary" href="https://github.com/liberomax/LIBERO-MAX#quick-start" target="_blank" rel="noreferrer">Full instructions ↗</a><a class="button" href="https://github.com/liberomax/LIBERO-MAX/tree/main/tests" target="_blank" rel="noreferrer">Test coverage ↗</a></div></div>
       <pre aria-label="LIBERO-MAX quick start"><code><span>$</span> git clone https://github.com/liberomax/LIBERO-MAX.git
 <span>$</span> cd LIBERO-MAX
 <span>$</span> python3 -m venv .venv
@@ -375,7 +420,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
 
     <section class="section citation-section shell" id="citation">
       <div class="section-head citation-head">
-        <span class="section-index">05</span>
+        <span class="section-index">06</span>
         <div><p class="section-kicker">citation</p><h2>Cite LIBERO-MAX.</h2></div>
         <p class="section-note">If you use LIBERO-MAX, please cite our <a href="https://arxiv.org/abs/2609.36518" target="_blank" rel="noreferrer">arXiv paper</a>. <a href="CITATION.bib" download>Download BibTeX</a>.</p>
       </div>
@@ -444,7 +489,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
   });
 })();
   </script>
-<script src="assets/js/results-data.js?v=20261129"></script>
-<script src="assets/js/results-charts.js?v=20261129b"></script>
+<script src="assets/js/results-data.js?v=20261129d"></script>
+<script src="assets/js/results-charts.js?v=20261129d"></script>
 </body>
 </html>

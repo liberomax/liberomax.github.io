@@ -848,10 +848,84 @@
     return { draw };
   }
 
+  /* ------------------------------------------------------------------ leaderboards: LIBERO-MAX and Lite, ranked by Dynamic success */
+  function boardRows(track) {
+    return P.map((p) => (track === "max"
+      ? { p, base: p.base, dyn: p.dyn, delta: p.delta, ci: true }
+      : { p, base: p.lite.lite_base, dyn: p.lite.lite_dyn, delta: p.lite.lite_gap, ci: false }))
+      .sort((a, b) => b.dyn - a.dyn || b.base - a.base);
+  }
+  const GITHUB_MARK = '<svg class="lb-gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+  const repoOf = (url) => String(url || "").replace(/^https:\/\/github\.com\//, "");
+  function policyLink(p) {
+    if (!p.code) return `<span class="lb-name">${htmlName(p.name)}</span>`;
+    return `<a class="lb-link" href="${esc(p.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.code))} on GitHub"><span class="lb-name">${htmlName(p.name)}</span>${GITHUB_MARK}</a>`;
+  }
+  function chartBoard(track) {
+    return function (frame) {
+      const body = frame.querySelector(".lb-body"), foot = frame.querySelector(".lb-foot"), tip = makeTip(frame);
+      const rows = boardRows(track), SHOW = 10;
+      const otherRank = new Map(boardRows(track === "max" ? "lite" : "max").map((r, i) => [r.p.id, { rank: i + 1, dyn: r.dyn }]));
+      const otherName = track === "max" ? "Lite" : "Max";
+      function draw(animate) {
+        body.textContent = "";
+        const scroll = document.createElement("div");
+        scroll.className = "lb-scroll";
+        scroll.tabIndex = 0;
+        scroll.setAttribute("aria-label", `${track === "max" ? "LIBERO-MAX" : "LIBERO-MAX Lite"} leaderboard; scroll for all ${rows.length} policies`);
+        const table = document.createElement("table");
+        table.className = "lb-table";
+        table.innerHTML = '<thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Policy</th><th scope="col" class="lb-spark-cell"><span class="lb-axis"><span>0</span><span>50</span><span>100</span></span></th><th scope="col">Dynamic</th><th scope="col">Base</th><th scope="col">Δ</th></tr></thead>';
+        const tb = document.createElement("tbody");
+        rows.forEach((r, i) => {
+          const tr = document.createElement("tr");
+          tr.className = "lb-row" + (i < 3 ? " lb-top" : "");
+          tr.innerHTML = `<td class="lb-rank">${i + 1}</td><td class="lb-policy">${policyLink(r.p)}<span class="lb-fam">${esc(r.p.family)}</span></td>`
+            + '<td class="lb-spark-cell"><span class="lb-track"><span class="lb-gap"></span><span class="lb-b"></span><span class="lb-d"></span></span></td>'
+            + `<td class="lb-dyn">${num(r.dyn)}</td><td class="lb-base">${num(r.base)}</td><td class="lb-delta">${num(r.delta)}</td>`;
+          const gap = tr.querySelector(".lb-gap"), b = tr.querySelector(".lb-b"), d = tr.querySelector(".lb-d");
+          b.style.left = r.base + "%";
+          const set = (t) => {
+            const x = r.base + (r.dyn - r.base) * t;
+            d.style.left = x + "%";
+            gap.style.left = x + "%";
+            gap.style.width = Math.max(0, r.base - x) + "%";
+          };
+          if (animate && !REDUCE) {
+            set(0);
+            tr.style.opacity = 0;
+            tr.style.transform = "translateY(6px)";
+            tr.style.transition = `opacity .45s ease ${i * 45}ms, transform .45s ease ${i * 45}ms`;
+            requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.opacity = 1; tr.style.transform = "none"; }));
+            tween(800, set, 250 + i * 45);
+          } else set(1);
+          const o = otherRank.get(r.p.id);
+          const P_ = r.p;
+          hoverable(tr, tip, () => `<strong>${htmlName(P_.name)}</strong> <span class="tip-muted">${esc(P_.family)}</span><br>`
+            + `Dynamic ${num(r.dyn)}%${r.ci ? ` <span class="tip-muted">${interval(P_.dyn_ci)}</span>` : ""}<br>`
+            + `Base ${num(r.base)}%${r.ci ? ` <span class="tip-muted">${interval(P_.base_ci)}</span>` : ""}<br>`
+            + `<span class="tip-accent">Change ${num(r.delta)} pp</span>${r.ci ? ` <span class="tip-muted">${interval(P_.delta_ci)}</span>` : ""}`
+            + (o ? `<br><span class="tip-muted">${otherName}: rank ${o.rank}, ${num(o.dyn)}% Dynamic</span>` : "")
+            + (P_.code ? `<br><span class="tip-muted">Code: github.com/${esc(repoOf(P_.code))}</span>` : ""), null, null, false);
+          tb.appendChild(tr);
+        });
+        table.appendChild(tb);
+        scroll.appendChild(table);
+        body.appendChild(scroll);
+        // show exactly the first ten rows; the rest scroll inside the card
+        const last = tb.rows[Math.min(SHOW, rows.length) - 1];
+        if (last && rows.length > SHOW) scroll.style.maxHeight = last.offsetTop + last.offsetHeight + 1 + "px";   // offsets ignore the entry animation
+        if (foot) foot.textContent = rows.length > SHOW ? `Top ${SHOW} of ${rows.length} shown; scroll for the rest.` : `${rows.length} policies.`;
+      }
+      return { draw };
+    };
+  }
+
   /* ------------------------------------------------------------------ wiring */
   const BUILDERS = {
     gap: chartGap, outcomes: chartOutcomes, astra: chartAstra, events: chartEvents, cadence: chartCadence, camera: chartCamera, strength: chartStrength,
     sources: chartSources, "categories-plus": chartCategoryGrid("Plus"), "categories-pro": chartCategoryGrid("PRO"), mechanism: chartMechanism, lite: chartLite,
+    "board-max": chartBoard("max"), "board-lite": chartBoard("lite"),
   };
   const charts = [];
   readColours();
