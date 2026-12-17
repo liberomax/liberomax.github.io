@@ -141,6 +141,8 @@ footer{padding:40px 0;border-top:1px solid var(--line)}.footer-grid{display:grid
 @media(max-width:430px){.nav-links .nav-code{display:none}.hero-actions{gap:8px}.button{padding:10px 12px}.event-card{grid-template-columns:40% 60%}.event-card img{min-height:210px}.event-copy h4{font-size:23px}.event-copy{padding:15px}.event-copy span{font-size:12px}.citation-toolbar{align-items:flex-start;flex-direction:column}.copy-bibtex{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
+.venue{margin:20px 0 0;color:var(--accent);font-size:15px;font-weight:600;letter-spacing:.08em}
+.venue+.authors{margin-top:10px}
 .authors{max-width:1080px;margin:25px 0 0;color:var(--muted);font-size:15px;line-height:1.95}.authors span{white-space:nowrap}.authors .author-row{display:block}
 .result-figure,.analysis-block figure,.additional-results figure{margin:0 0 30px}.analysis-block{margin-top:60px}.analysis-block>div:first-child{max-width:850px}.analysis-block:last-child{margin-bottom:0}
 figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}figcaption strong{color:var(--fg)}
@@ -249,6 +251,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
         <div class="hero-intro">
           <p class="eyebrow">LIBERO-MAX · DYNAMIC ROBUSTNESS</p>
           <h1>Do robot policies adapt<br>when the <em>world changes?</em></h1>
+          <p class="venue">ICLR 2027</p>
           <p class="authors" aria-label="Authors">
             <span class="author-row"><span><a href="https://yunbeizhang.github.io/" target="_blank" rel="noreferrer">Yunbei Zhang</a><sup>*</sup></span>, <span>Zijian Jin<sup>*</sup></span>, <span>Yuanzhe Liu</span>, <span>Janet Wang</span>, <span>Xilun Zhang</span>, <span>Yuyou Zhang</span></span>
             <span class="author-row"><span>Zhenyu Zhang</span>, <span>Daoan Zhang</span>, <span>Shuaicheng Niu</span>, <span>Gen Li</span>, <span>Jianfei Yang</span>, <span>Jihun Hamm</span></span>
@@ -422,11 +425,11 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
       <div class="section-head citation-head">
         <span class="section-index">06</span>
         <div><p class="section-kicker">citation</p><h2>Cite LIBERO-MAX.</h2></div>
-        <p class="section-note">If you use LIBERO-MAX, please cite our <a href="https://arxiv.org/abs/2609.36518" target="_blank" rel="noreferrer">arXiv paper</a>. <a href="CITATION.bib" download>Download BibTeX</a>.</p>
+        <p class="section-note">If you use LIBERO-MAX, please cite our <a href="https://arxiv.org/abs/2609.36518" target="_blank" rel="noreferrer">paper</a>. <a href="CITATION.bib" download>Download BibTeX</a>.</p>
       </div>
       <div class="citation-card">
-        <div class="citation-toolbar"><span>BIBTEX · arXiv:2609.36518</span><button class="copy-bibtex" type="button" data-copy-target="bibtex-entry">Copy BibTeX</button></div>
-        <pre id="bibtex-entry" aria-label="LIBERO-MAX paper BibTeX citation"><code>@misc{zhang2026liberomaxrobotpoliciesadapt,
+        <div class="citation-toolbar"><span>BIBTEX · ICLR 2027</span><button class="copy-bibtex" type="button" data-copy-target="bibtex-entry">Copy BibTeX</button></div>
+        <pre id="bibtex-entry" aria-label="LIBERO-MAX paper BibTeX citation"><code>@inproceedings{zhang2026liberomaxrobotpoliciesadapt,
   title = {LIBERO-MAX: Do Robot Policies Adapt When the World Changes?},
   author = {
     Yunbei Zhang and
@@ -447,7 +450,8 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
     Peter Stone and
     Marco Pavone
   },
-  year = {2026},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year = {2027},
   eprint = {2609.36518},
   archivePrefix = {arXiv},
   primaryClass = {cs.RO},
