@@ -12,7 +12,8 @@
   const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
   const P = D.policies;
-  const AGENTS = D.agents || [];   // zero-shot LLM agents: leaderboard rows and the agent figure only, never the policy figures
+  const AGENTS = D.agents || [];
+  const ADDED = D.added_policies || [];   // policies added after the paper: leaderboard rows only, never the paper's figures   // zero-shot LLM agents: leaderboard rows and the agent figure only, never the policy figures
   const FAMS = ["VLA", "VLA+WAM", "WAM"];
   const MINUS = "−";
   let C = {};
@@ -448,30 +449,34 @@
     return { draw };
   }
 
-  /* ------------------------------------------------------------------ GPT-6 Astra: success, tokens and reasoning time
-     Numbers are those of the paper's reasoning-agent study (same paired protocol, LIBERO-Plus cases from Lite). */
+  /* ------------------------------------------------------------------ LLM agents (GPT-6 Astra in Codex, Claude Opus 5.5 in Claude Code):
+     success on all 8,000 pairs next to the two best policies, median minutes per episode, and API cost per pair */
   const policyById = (id) => P.find((p) => p.id === id);
-  const ASTRA_AGENT = AGENTS.find((a) => a.id === "GPT-6-Astra-Codex");
+  const ASTRA_AGENT = AGENTS.find((a) => a.id === "GPT-6-Astra-Codex"), OPUS_AGENT = AGENTS.find((a) => a.id === "Claude-Opus-5.5-ClaudeCode");
+  // the narrow panels use short agent labels; tooltips give the full name
+  const SHORT = { "GPT-6 Astra": "GPT-6 Astra", "Claude Opus 5.5": "Opus 5.5" };
   const ASTRA = [
     [policyById("MolmoAct2"), "MolmoAct2", "VLA", "The policy with the highest Dynamic success."],
     [policyById("pi0.5"), "π0.5", "VLA", "π<sub>0.5</sub> on the same 8,000 pairs."],
-    [ASTRA_AGENT, "GPT-6 Astra (xhigh)", "LLM agent", "Zero-shot in Codex CLI 0.179.0 at xhigh reasoning effort, writing code against a small robot API. The simulator waits while it reasons."],
+    [ASTRA_AGENT, "GPT-6 Astra", "(xhigh, Codex)", "Zero-shot in Codex CLI 0.179.0 at xhigh reasoning effort, writing code against a small robot API. The simulator waits while it reasons."],
+    [OPUS_AGENT, "Claude Opus 5.5", "(xhigh, Claude Code)", "Zero-shot in Claude Code 2.1.353 at xhigh effort, writing code against the same robot API. The simulator waits while it reasons."],
   ].filter((x) => x[0]).map(([p, label, sub, note]) => ({ label, sub, note, agent: !!p.harness, base: p.base, dyn: p.dyn, delta: p.delta, lost: p.regressed, gained: p.gained }));
   const MINUTES = (D.episode_minutes || []).map((m) => {
     const agent = m.family === "LLM agent";
-    return { label: agent ? "GPT-6 Astra" : m.model, sub: agent ? "(xhigh)" : m.family, agent, minutes: m.minutes };
+    const short = m.model.split(" (")[0];
+    return { label: agent ? (SHORT[short] || short) : m.model, sub: agent ? "(xhigh)" : m.family, full: agent ? m.model : null, agent, minutes: m.minutes };
   });
-  const COST = ASTRA_AGENT ? [{ label: "GPT-6 Astra", sub: "(xhigh)", agent: true, cost: ASTRA_AGENT.usd_per_pair, total: ASTRA_AGENT.usd_total, hours: ASTRA_AGENT.hours }] : [];
+  const COST = [ASTRA_AGENT, OPUS_AGENT].filter(Boolean).map((a) => ({ label: SHORT[a.short] || a.short, sub: "(xhigh)", full: a.name, agent: true, cost: a.usd_per_pair, total: a.usd_total }));
   function chartAstra(frame) {
     const box = frame.querySelector(".chart"), tip = makeTip(frame);
-    const W = 1160, H = 326, top = 78, PH = 186, Y0 = top + PH;
+    const W = 1280, H = 326, top = 78, PH = 186, Y0 = top + PH;
     const PANELS = [
-      { kind: "success", title: "Task success (%), all 8,000 pairs", x0: 64, w: 390, items: ASTRA, max: 100, ticks: [0, 20, 40, 60, 80, 100] },
-      { kind: "minutes", title: "Median minutes per episode", x0: 540, w: 400, items: MINUTES, max: 5, ticks: [0, 1, 2, 3, 4, 5], fmt: (v) => v.toFixed(v < 1 ? 2 : 1) },
-      { kind: "cost", title: "API cost per pair", x0: 1030, w: 100, items: COST, max: 6, ticks: [0, 2, 4, 6], fmt: (v) => "$" + v.toFixed(2) },
+      { kind: "success", title: "Task success (%), all 8,000 pairs", x0: 56, w: 480, items: ASTRA, max: 100, ticks: [0, 20, 40, 60, 80, 100] },
+      { kind: "minutes", title: "Median minutes per episode", x0: 600, w: 440, items: MINUTES, max: 8, ticks: [0, 2, 4, 6, 8], fmt: (v) => v.toFixed(v < 1 ? 2 : 1) },
+      { kind: "cost", title: "API cost per pair", x0: 1098, w: 170, items: COST, max: 6, ticks: [0, 2, 4, 6], fmt: (v) => "$" + v.toFixed(2) },
     ];
     function draw(animate) {
-      const svg = newSvg(box, W, H, "GPT-6 Astra (xhigh) in Codex compared with policies: Base and Dynamic success on 8,000 pairs, median minutes per episode, and the agent's API cost per pair");
+      const svg = newSvg(box, W, H, "Two LLM agents, GPT-6 Astra (xhigh) in Codex and Claude Opus 5.5 (xhigh) in Claude Code, compared with policies: Base and Dynamic success on 8,000 pairs, median minutes per episode, and each agent's API cost per pair");
       el("circle", { cx: 70, cy: 17, r: 5, fill: C.bg, stroke: C.muted, "stroke-width": 2 }, svg);
       el("text", { x: 81, y: 22, class: "chart-legend" }, svg, "Base");
       el("rect", { x: 131, y: 12, width: 10, height: 10, fill: C.accent }, svg);
@@ -517,8 +522,8 @@
             const set = (t) => { const y = Y(v * t); stem.setAttribute("y1", y); dot.setAttribute("cy", y); };
             if (animate && !REDUCE) { lab.style.opacity = 0; tween(800, set, delay); tween(300, (t) => (lab.style.opacity = t), delay + 780); } else set(1);
             hoverable(g, tip, pn.kind === "minutes"
-              ? `<strong>${htmlName(a.label)}</strong> <span class="tip-muted">${esc(a.sub)}</span><br>Median ${pn.fmt(v)} min per episode, start to finish, as run on LIBERO-MAX`
-              : `<strong>${htmlName(a.label)}</strong> <span class="tip-muted">${esc(a.sub)}</span><br>About $${a.cost.toFixed(2)} of API calls per pair; $${Math.round(a.total / 1000)}k and ${num(a.hours)} hours for all 8,000 pairs on 100 parallel workers`);
+              ? `<strong>${htmlName(a.full || a.label)}</strong>${a.full ? "" : ` <span class="tip-muted">${esc(a.sub)}</span>`}<br>Median ${pn.fmt(v)} min per episode, start to finish, as run on LIBERO-MAX`
+              : `<strong>${htmlName(a.full)}</strong><br>About $${a.cost.toFixed(2)} of API calls per pair; about $${Math.round(a.total / 1000)}k for all 8,000 pairs`);
           }
         });
       });
@@ -864,21 +869,37 @@
   // the track spans 10-100% so that small gaps stay visible; the lowest value on either board (SmolVLA, 15.0) still fits
   const AX_LO = 10, AX_HI = 100, pos = (v) => (Math.min(AX_HI, Math.max(AX_LO, v)) - AX_LO) / (AX_HI - AX_LO) * 100;
   function boardRows(track) {
-    return P.concat(AGENTS).map((p) => (track === "max"
+    return P.concat(ADDED, AGENTS).map((p) => (track === "max"
       ? { p, base: p.base, dyn: p.dyn, delta: p.delta, ci: true }
       : { p, base: p.lite.lite_base, dyn: p.lite.lite_dyn, delta: p.lite.lite_gap, ci: false }))
       .sort((a, b) => b.dyn - a.dyn || b.base - a.base);
   }
   const GITHUB_MARK = '<svg class="lb-gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
   const repoOf = (url) => String(url || "").replace(/^https:\/\/github\.com\//, "");
+  // release month "2025-04" -> "Apr 2025"
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fmtMonth = (ym) => { const [y, m] = String(ym || "").split("-"); return y && m ? `${MONTHS[+m - 1]} ${y}` : ""; };
+  function agentParts(p) {
+    const [model, rest = ""] = p.name.split(" (");
+    const [effort = "", harness = ""] = rest.replace(/\)$/, "").split(", ");
+    return [model, effort, harness];
+  }
+  const familyLabel = (p) => (p.harness && agentParts(p)[2] ? `${p.family} (${agentParts(p)[2]})` : p.family);
+  // a fine-tune credits its base model on the family line, linked to the base model's own code
+  const familyHtml = (p) => (p.base_model
+    ? `${esc(p.family)} · base: <a class="lb-credit" href="${esc(p.base_model.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.base_model.code))} on GitHub">${esc(p.base_model.name)} (${esc(p.base_model.org)})</a>`
+    : esc(familyLabel(p)));
   function policyLink(p) {
-    // agents carry their harness in the name, "Model (Harness, effort)"; it may wrap only before the parenthesis
+    // agents are named "Model (effort, Harness)": the effort stays with the model, the harness goes on the family line
     if (p.harness) {
-      const [model, rest] = p.name.split(" (").map((x) => esc(x.replace(/ /g, "\u00a0")));
-      return `<span class="lb-name">${model}${rest ? ` <span class="lb-paren">(${rest}</span>` : ""}</span>`;
+      const [model, effort] = agentParts(p);
+      return `<span class="lb-name">${esc(model.replace(/ /g, "\u00a0"))}${effort ? ` <span class="lb-paren">(${esc(effort)})</span>` : ""}</span>`;
     }
-    if (!p.code) return `<span class="lb-name">${htmlName(p.name)}</span>`;
-    return `<a class="lb-link" href="${esc(p.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.code))} on GitHub"><span class="lb-name">${htmlName(p.name)}</span>${GITHUB_MARK}</a>`;
+    // a parenthesis after a policy name, e.g. "Ora (LIBERO fine-tune)", is set smaller like the agents' effort
+    const [model, rest] = p.name.split(" (");
+    const nameHtml = htmlName(model) + (rest ? ` <span class="lb-paren">(${esc(rest)}</span>` : "");
+    if (!p.code) return `<span class="lb-name">${nameHtml}</span>`;
+    return `<a class="lb-link" href="${esc(p.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.code))} on GitHub"><span class="lb-name">${nameHtml}</span>${GITHUB_MARK}</a>`;
   }
   function chartBoard(track) {
     return function (frame) {
@@ -894,12 +915,12 @@
         scroll.setAttribute("aria-label", `${track === "max" ? "LIBERO-MAX" : "LIBERO-MAX Lite"} leaderboard; scroll for all ${rows.length} policies`);
         const table = document.createElement("table");
         table.className = "lb-table";
-        table.innerHTML = `<thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Policy</th><th scope="col" class="lb-spark-cell"><span class="lb-axis"><span>${AX_LO}</span><span>${AX_LO + (AX_HI - AX_LO) / 3}</span><span>${AX_LO + 2 * (AX_HI - AX_LO) / 3}</span><span>${AX_HI}</span></span></th><th scope="col">Dynamic</th><th scope="col">Base</th><th scope="col">Δ</th></tr></thead>`;
+        table.innerHTML = `<thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Policy</th><th scope="col" class="lb-rel">Released</th><th scope="col" class="lb-spark-cell"><span class="lb-axis"><span>${AX_LO}</span><span>${AX_LO + (AX_HI - AX_LO) / 3}</span><span>${AX_LO + 2 * (AX_HI - AX_LO) / 3}</span><span>${AX_HI}</span></span></th><th scope="col">Dynamic</th><th scope="col">Base</th><th scope="col">Δ</th></tr></thead>`;
         const tb = document.createElement("tbody");
         rows.forEach((r, i) => {
           const tr = document.createElement("tr");
           tr.className = "lb-row" + (i < 3 ? " lb-top" : "") + (r.p.harness ? " lb-agent" : "");
-          tr.innerHTML = `<td class="lb-rank">${i + 1}</td><td class="lb-policy">${policyLink(r.p)}<span class="lb-fam">${esc(r.p.family)}</span></td>`
+          tr.innerHTML = `<td class="lb-rank">${i + 1}</td><td class="lb-policy">${policyLink(r.p)}<span class="lb-fam">${familyHtml(r.p)}</span></td><td class="lb-rel">${esc(fmtMonth(r.p.released))}</td>`
             + '<td class="lb-spark-cell"><span class="lb-track"><span class="lb-gap"></span><span class="lb-b"></span><span class="lb-d"></span></span></td>'
             + `<td class="lb-dyn">${num(r.dyn)}</td><td class="lb-base">${num(r.base)}</td><td class="lb-delta">${num(r.delta)}</td>`;
           const gap = tr.querySelector(".lb-gap"), b = tr.querySelector(".lb-b"), d = tr.querySelector(".lb-d");
@@ -925,6 +946,8 @@
             + `Base ${num(r.base)}%${r.ci ? ` <span class="tip-muted">${interval(P_.base_ci)}</span>` : ""}<br>`
             + `<span class="tip-accent">Change ${num(r.delta)} pp</span>${r.ci ? ` <span class="tip-muted">${interval(P_.delta_ci)}</span>` : ""}`
             + (P_.harness ? `<br><span class="tip-muted">Zero-shot in ${esc(P_.harness)} at ${esc(P_.effort)} effort. The simulator waits while it reasons (median ${num(P_.minutes_per_episode)} min per episode).</span>` : "")
+            + (P_.base_model ? `<br><span class="tip-muted">Our LIBERO fine-tune of ${esc(P_.base_model.org)}&rsquo;s ${esc(P_.base_model.name)} (github.com/${esc(repoOf(P_.base_model.code))})</span>` : "")
+            + (P_.released ? `<br><span class="tip-muted">Released ${esc(fmtMonth(P_.released))} (${esc(P_.released_src)})</span>` : "")
             + (o ? `<br><span class="tip-muted">${otherName}: rank ${o.rank}, ${num(o.dyn)}% Dynamic</span>` : "")
             + (P_.code ? `<br><span class="tip-muted">Code: github.com/${esc(repoOf(P_.code))}</span>` : ""), null, null, false);
           tb.appendChild(tr);
@@ -934,7 +957,7 @@
         body.appendChild(scroll);
         // show exactly the first ten rows; the rest scroll inside the card
         const last = tb.rows[Math.min(SHOW, rows.length) - 1];
-        if (last && rows.length > SHOW) scroll.style.maxHeight = last.offsetTop + last.offsetHeight + 1 + "px";   // offsets ignore the entry animation
+        if (last && rows.length > SHOW && frame.offsetParent) scroll.style.maxHeight = last.offsetTop + last.offsetHeight + 1 + "px";   // offsets ignore the entry animation
         if (foot) foot.textContent = rows.length > SHOW ? `Top ${SHOW} of ${rows.length} shown; scroll for the rest.` : `${rows.length} policies.`;
       }
       return { draw };
@@ -961,12 +984,27 @@
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      if (entry.revealed) return;   // already drawn by the leaderboard switch
       entry.revealed = true;
       c.draw(true);
     }, { threshold: 0.2 });
     io.observe(frame);
   });
-  const redraw = () => { readColours(); charts.forEach((e) => e.c.draw(false)); };
+  // leaderboard: one board at a time (LIBERO-MAX or Lite), chosen with the switch above it
+  const boardSwitch = document.querySelector(".lb-switch");
+  if (boardSwitch) boardSwitch.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[data-board]");
+    if (!btn) return;
+    boardSwitch.querySelectorAll("button[data-board]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    charts.forEach((e) => {
+      if (!e.frame.dataset.board) return;
+      const show = e.frame.dataset.board === btn.dataset.board;
+      if (e.frame.hidden === !show) return;
+      e.frame.hidden = !show;
+      if (show) { const animate = !REDUCE && !e.revealed; e.revealed = true; e.c.draw(animate); }
+    });
+  });
+  const redraw = () => { readColours(); charts.forEach((e) => { if (!e.frame.hidden) e.c.draw(false); }); };
   try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw); } catch (e) { /* older browsers */ }
   try { new MutationObserver(redraw).observe(root, { attributes: true, attributeFilter: ["data-theme"] }); } catch (e) { /* optional */ }
 })();

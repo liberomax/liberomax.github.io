@@ -190,7 +190,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
 .chart-col-head{font-size:14px;fill:var(--fg)}
 .chart-bar-label{font-size:11px;fill:var(--fg)}
 .chart-legend-strong{font-size:14px;fill:var(--fg)}
-.lb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.lb-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}.lb-card[hidden]{display:none}.lb-switch{margin:0 0 16px}.lb-switch button{padding:7px 16px;font-size:14px}
 .lb-card{position:relative;padding:20px 20px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
 .lb-head h3{margin:0;font-size:26px;font-weight:500;line-height:1.25;letter-spacing:-.02em}
 .lb-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin:4px 0 14px;font-size:14px;line-height:1.5;color:var(--muted)}
@@ -202,12 +202,12 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
 .lb-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
 .lb-table th{position:sticky;top:0;z-index:1;padding:9px 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-align:right;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--line)}
 .lb-table td{height:46px;padding:0 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
-.lb-table th:nth-child(2),.lb-table td:nth-child(2){text-align:left}
+.lb-table th:nth-child(2),.lb-table td:nth-child(2){text-align:left}.lb-table th.lb-rel,.lb-table td.lb-rel{width:96px;text-align:left;color:var(--muted)}
 .lb-table tbody tr:last-child td{border-bottom:0}.lb-row:hover td{background:var(--soft)}
 .lb-table .lb-rank{width:28px;text-align:center;font-weight:600;color:var(--muted)}.lb-top .lb-rank{color:var(--accent)}
 .lb-name{display:block;font-weight:500}.lb-name sub{font-size:.72em}.lb-link{display:inline-flex;align-items:center;gap:6px;color:var(--fg);text-decoration:none}.lb-link .lb-name{display:inline}.lb-link:hover,.lb-link:focus-visible{color:var(--accent)}.lb-link:hover .lb-name{text-decoration:underline;text-underline-offset:3px}.lb-gh{flex:none;width:13px;height:13px;fill:var(--muted)}.lb-link:hover .lb-gh{fill:var(--accent)}.lb-fam{display:block;font-size:11px;letter-spacing:.05em;color:var(--muted)}
 .lb-dyn{font-weight:700}.lb-base{color:var(--muted)}.lb-delta{color:var(--accent)}
-.lb-agent td{background:var(--agent-soft)}.lb-paren{font-size:.76em;letter-spacing:-.01em}@media(max-width:1300px){.lb-agent td.lb-policy{white-space:normal}}.lb-agent .lb-fam{color:var(--agent);font-weight:600}
+.lb-agent td{background:var(--agent-soft)}.lb-paren{font-size:.76em;letter-spacing:-.01em}@media(max-width:1300px){.lb-agent td.lb-policy{white-space:normal}}.lb-credit{color:inherit;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:2px}.lb-credit:hover,.lb-credit:focus-visible{color:var(--accent)}.lb-agent .lb-fam{color:var(--agent);font-weight:600}
 .agent-text{margin:0 0 34px;font-size:18px;line-height:1.7;color:var(--muted)}.agent-text p{margin:0 0 14px}.agent-text ul{margin:0;padding-left:22px}.agent-text li{margin:8px 0;padding-left:4px}.agent-text li::marker{color:var(--agent)}.agent-text strong{color:var(--fg);font-weight:600}.agent-text b{color:var(--fg);font-weight:600;white-space:nowrap}
 .lb-key .k-agent{width:14px;height:10px;background:var(--agent-soft);border:1px solid var(--agent);border-radius:2px;box-sizing:border-box}
 .lb-table .lb-spark-cell{width:34%;min-width:120px;padding:0 8px 0 12px}
@@ -220,7 +220,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
 .lb-foot{margin:10px 2px 0;font-size:13px;color:var(--muted)}
 .lb-submit{margin:22px 0 0;font-size:15px;color:var(--muted)}.lb-submit a{color:var(--accent)}
 @media(max-width:980px){.lb-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.lb-table .lb-spark-cell,.lb-key{display:none}.lb-card{padding:14px 10px 10px}.lb-table td,.lb-table th{padding-left:6px;padding-right:6px}}
+@media(max-width:560px){.lb-table .lb-spark-cell,.lb-table .lb-rel,.lb-key{display:none}.lb-card{padding:14px 10px 10px}.lb-table td,.lb-table th{padding-left:6px;padding-right:6px}}
 .chart-fallback{margin:0;padding:10px 4px;font-size:14px;line-height:1.6;color:var(--muted)}
 .chart-tip{position:absolute;z-index:5;max-width:320px;padding:9px 12px;font-size:13px;line-height:1.55;color:var(--fg);background:var(--bg);border:1px solid var(--line-strong);border-radius:7px;box-shadow:0 8px 26px rgba(0,0,0,.14);pointer-events:none}
 .chart-tip sub{font-size:.72em}
@@ -299,13 +299,14 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
 
     <section class="section shell" id="leaderboard">
       <div class="section-head"><span class="section-index">01</span><div><p class="section-kicker">leaderboard</p><h2>Ranked by success after the change.</h2></div><p class="section-note">Ranked by Dynamic success; Δ is Dynamic minus Base. Shaded rows are LLM agents, which pay no latency cost (<a href="#agents">details</a>).</p></div>
+      <div class="lb-switch chart-seg" role="group" aria-label="Choose the leaderboard"><button type="button" data-board="max" aria-pressed="true">LIBERO-MAX</button><button type="button" data-board="lite" aria-pressed="false">LIBERO-MAX Lite</button></div>
       <div class="lb-grid">
-        <div class="lb-card chart-frame" data-chart="board-max">
+        <div class="lb-card chart-frame" data-chart="board-max" data-board="max">
           <div class="lb-head"><h3>LIBERO-MAX</h3><p class="lb-meta"><span>All 8,000 Base/Dynamic pairs</span><span class="lb-key"><span><i class="k-base"></i>Base</span><span><i class="k-dyn"></i>Dynamic</span></span></p></div>
           <div class="lb-body"><p class="chart-fallback">The leaderboard needs JavaScript; the same numbers are in the results below.</p></div>
           <p class="lb-foot"></p>
         </div>
-        <div class="lb-card chart-frame" data-chart="board-lite">
+        <div class="lb-card chart-frame" data-chart="board-lite" data-board="lite" hidden>
           <div class="lb-head"><h3>LIBERO-MAX Lite</h3><p class="lb-meta"><span>Fixed 800-pair subset, 10% of the rollouts</span><span class="lb-key"><span><i class="k-base"></i>Base</span><span><i class="k-dyn"></i>Dynamic</span></span></p></div>
           <div class="lb-body"><p class="chart-fallback">The leaderboard needs JavaScript; the same numbers are in the results below.</p></div>
           <p class="lb-foot"></p>
@@ -315,9 +316,9 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
     </section>
 
     <section class="section results-section" id="agents"><div class="shell">
-      <div class="section-head"><span class="section-index">02</span><div><p class="section-kicker">LLM agents</p><h2>Robust, but slow and expensive.</h2></div><p class="section-note">A frontier LLM, zero-shot, on the same 8,000 pairs as the policies.</p></div>
-      <div id="reasoning-agent" class="agent-text"><p>We let a frontier LLM drive the robot. GPT-6 Astra (xhigh) runs zero-shot in OpenAI&rsquo;s Codex agent. It sees exactly what the policies see, gets no warning about the event, and controls the arm by writing short programs against a small motion API.</p><ul><li><strong>What it does well.</strong> With no robot training, it reaches 71.3% Dynamic success, the best on the leaderboard, and a mid-task change costs it only 3.0 points, against 11&ndash;26 for every trained policy.</li><li><strong>What it does not solve.</strong> The drop is smaller but still there, mostly from physical changes such as a moved receptacle or a new obstacle, and its Base success (74.3%) stays below the best policies (about 80%).</li><li><strong>What it costs.</strong> The simulator waits while the agent thinks, so this is a best case. Even so, an episode takes a <b>median of 4.2 minutes</b>, <b>10&ndash;17&times; longer</b> than the policies, and all 8,000 pairs took <b>14 hours on 100 parallel workers</b> and about <b>US$43k (US$5.36 per pair)</b>.</li></ul></div>
-      <figure class="result-figure"><div class="figure-frame chart-frame" data-chart="astra"><div class="chart-controls"></div><div class="chart"><p class="chart-fallback">On all 8,000 pairs: MolmoAct2 80.3% Base and 66.9% Dynamic success; π<sub>0.5</sub> 79.7% and 65.7%; GPT-6 Astra (xhigh) 74.3% and 71.3%. Median minutes per episode: MolmoAct2 0.39, X-VLA 0.25, Light-WAM 0.27, GPT-6 Astra 4.2. API cost: about $5.36 per pair.</p></div></div><figcaption><strong>Robust, but slow and costly.</strong> Left: Base and Dynamic success on all 8,000 pairs. Middle: median wall-clock minutes per episode, start to finish, as run (policies on 8 A100 GPUs; the agent through the API, with the simulator paused while it reasons). Right: the agent&rsquo;s API cost per Base/Dynamic pair.</figcaption></figure>
+      <div class="section-head"><span class="section-index">02</span><div><p class="section-kicker">LLM agents</p><h2>Robust, but slow and expensive.</h2></div><p class="section-note">Two frontier LLMs, zero-shot, on the same 8,000 pairs as the policies.</p></div>
+      <div id="reasoning-agent" class="agent-text"><p>We let frontier LLMs drive the robot, zero-shot: Claude Opus 5.5 (xhigh) in Anthropic&rsquo;s Claude Code and GPT-6 Astra (xhigh) in OpenAI&rsquo;s Codex. Each sees exactly what the policies see, gets no warning about the event, and controls the arm by writing short programs against a small motion API. GPT-6 Luna results are on their way.</p><ul><li><strong>What they do well.</strong> With no robot training, Claude Opus 5.5 (80.7% Dynamic success) and GPT-6 Astra (71.3%) are the top two on the leaderboard. A mid-task change costs them only 4.1 and 3.0 points, against 11&ndash;26 for every trained policy, and Opus is the first entry above the best policies on Base success (84.7% vs. about 80%).</li><li><strong>What they do not solve.</strong> The gap shrinks but does not close: after the change, both still lose clearly more tasks than they gain, most of all when the receptacle moves (&minus;6.7 points for Opus, &minus;8.7 for Astra).</li><li><strong>What it costs.</strong> The simulator waits while the agent thinks, so this is a best case. Even so, a median episode takes <b>7.8 minutes</b> with Opus and <b>4.2 minutes</b> with Astra, <b>10&ndash;31&times; longer</b> than the policies, and all 8,000 pairs cost about <b>US$29k with Opus (US$3.68 per pair)</b> and <b>US$43k with Astra (US$5.36 per pair)</b>.</li></ul></div>
+      <figure class="result-figure"><div class="figure-frame chart-frame" data-chart="astra"><div class="chart-controls"></div><div class="chart"><p class="chart-fallback">On all 8,000 pairs: MolmoAct2 80.3% Base and 66.9% Dynamic success; π<sub>0.5</sub> 79.7% and 65.7%; GPT-6 Astra (xhigh) 74.3% and 71.3%; Claude Opus 5.5 (xhigh) 84.7% and 80.7%. Median minutes per episode: MolmoAct2 0.39, X-VLA 0.25, Light-WAM 0.27, GPT-6 Astra 4.2, Claude Opus 5.5 7.8. API cost per pair: about $5.36 for GPT-6 Astra and $3.68 for Claude Opus 5.5.</p></div></div><figcaption><strong>Robust, but slow and costly.</strong> Left: Base and Dynamic success on all 8,000 pairs. Middle: median wall-clock minutes per episode, start to finish, as run (policies on 8 A100 GPUs; the agents through the API, with the simulator paused while they reason). Right: each agent&rsquo;s API cost per Base/Dynamic pair.</figcaption></figure>
     </div></section>
 
 
@@ -499,7 +500,7 @@ figcaption{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 2px 0}f
   });
 })();
   </script>
-<script src="assets/js/results-data.js?v=20261221d"></script>
-<script src="assets/js/results-charts.js?v=20261221d"></script>
+<script src="assets/js/results-data.js?v=20261222d"></script>
+<script src="assets/js/results-charts.js?v=20261222d"></script>
 </body>
 </html>
