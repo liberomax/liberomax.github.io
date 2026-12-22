@@ -12,6 +12,7 @@
   const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
   const P = D.policies;
+  const AGENTS = D.agents || [];   // zero-shot LLM agents: leaderboard rows and the agent figure only, never the policy figures
   const FAMS = ["VLA", "VLA+WAM", "WAM"];
   const MINUS = "−";
   let C = {};
@@ -22,6 +23,7 @@
       fg: v("--fg"), muted: v("--muted"), line: v("--line"), strong: v("--line-strong"),
       soft: v("--soft"), bg: v("--bg"), accent: v("--accent"), accentSoft: v("--accent-soft"),
       geometry: v("--geometry"), observation: v("--observation"), appearance: v("--appearance"), path: v("--path"),
+      agent: v("--agent"), agentSoft: v("--agent-soft"),
     };
   }
   const famColour = (f) => C[f];
@@ -448,31 +450,41 @@
 
   /* ------------------------------------------------------------------ GPT-6 Astra: success, tokens and reasoning time
      Numbers are those of the paper's reasoning-agent study (same paired protocol, LIBERO-Plus cases from Lite). */
+  const policyById = (id) => P.find((p) => p.id === id);
+  const ASTRA_AGENT = AGENTS.find((a) => a.id === "GPT-6-Astra-Codex");
   const ASTRA = [
-    { label: "π0.5", cases: 80, base: 81.3, dyn: 65.0, delta: -16.3, lost: 16, gained: 3,
-      note: "π<sub>0.5</sub> alone on the same 80 cases." },
-    { label: "Astra Hybrid", short: "Hybrid", cases: 80, base: 80.0, dyn: 62.5, delta: -17.5, lost: 17, gained: 3, calls: 19.4, tokens: 15.2, time: 57,
-      note: "Astra supervises π<sub>0.5</sub>. After the event it cancels the queue 146 times, reinstructs π<sub>0.5</sub> 88 times and makes 129 corrective moves across the 80 Dynamic episodes." },
-    { label: "Astra Direct", short: "Direct", cases: 32, base: 0.0, dyn: 0.0, delta: 0.0, lost: 0, gained: 0, calls: 29.3, tokens: 24.0, time: 182,
-      note: "Astra outputs end-effector actions itself. Without events it brings the gripper within 10 cm of the target in 11 of 32 episodes and lifts it in 6, but completes no task." },
-  ];
+    [policyById("MolmoAct2"), "MolmoAct2", "VLA", "The policy with the highest Dynamic success."],
+    [policyById("pi0.5"), "π0.5", "VLA", "π<sub>0.5</sub> on the same 8,000 pairs."],
+    [ASTRA_AGENT, "GPT-6 Astra (xhigh)", "LLM agent", "Zero-shot in Codex CLI 0.179.0 at xhigh reasoning effort, writing code against a small robot API. The simulator waits while it reasons."],
+  ].filter((x) => x[0]).map(([p, label, sub, note]) => ({ label, sub, note, agent: !!p.harness, base: p.base, dyn: p.dyn, delta: p.delta, lost: p.regressed, gained: p.gained }));
+  const MINUTES = (D.episode_minutes || []).map((m) => {
+    const agent = m.family === "LLM agent";
+    return { label: agent ? "GPT-6 Astra" : m.model, sub: agent ? "(xhigh)" : m.family, agent, minutes: m.minutes };
+  });
+  const COST = ASTRA_AGENT ? [{ label: "GPT-6 Astra", sub: "(xhigh)", agent: true, cost: ASTRA_AGENT.usd_per_pair, total: ASTRA_AGENT.usd_total, hours: ASTRA_AGENT.hours }] : [];
   function chartAstra(frame) {
     const box = frame.querySelector(".chart"), tip = makeTip(frame);
-    const W = 1000, H = 356, top = 78, PH = 186, Y0 = top + PH;
+    const W = 1160, H = 326, top = 78, PH = 186, Y0 = top + PH;
     const PANELS = [
-      { kind: "success", title: "Task success (%)", x0: 64, w: 400, items: ASTRA, max: 100, ticks: [0, 20, 40, 60, 80, 100] },
-      { kind: "tokens", title: "Tokens per episode (thousands)", x0: 560, w: 160, items: ASTRA.slice(1), max: 30, ticks: [0, 10, 20, 30], fmt: (v) => v.toFixed(1) + "k" },
-      { kind: "time", title: "Reasoning time per episode (s)", x0: 812, w: 160, items: ASTRA.slice(1), max: 200, ticks: [0, 50, 100, 150, 200], fmt: (v) => v + " s" },
+      { kind: "success", title: "Task success (%), all 8,000 pairs", x0: 64, w: 390, items: ASTRA, max: 100, ticks: [0, 20, 40, 60, 80, 100] },
+      { kind: "minutes", title: "Median minutes per episode", x0: 540, w: 400, items: MINUTES, max: 5, ticks: [0, 1, 2, 3, 4, 5], fmt: (v) => v.toFixed(v < 1 ? 2 : 1) },
+      { kind: "cost", title: "API cost per pair", x0: 1030, w: 100, items: COST, max: 6, ticks: [0, 2, 4, 6], fmt: (v) => "$" + v.toFixed(2) },
     ];
     function draw(animate) {
-      const svg = newSvg(box, W, H, "GPT-6 Astra compared with π0.5: Base and Dynamic success, and tokens and reasoning time per episode");
+      const svg = newSvg(box, W, H, "GPT-6 Astra (xhigh) in Codex compared with policies: Base and Dynamic success on 8,000 pairs, median minutes per episode, and the agent's API cost per pair");
       el("circle", { cx: 70, cy: 17, r: 5, fill: C.bg, stroke: C.muted, "stroke-width": 2 }, svg);
       el("text", { x: 81, y: 22, class: "chart-legend" }, svg, "Base");
       el("rect", { x: 131, y: 12, width: 10, height: 10, fill: C.accent }, svg);
       el("text", { x: 148, y: 22, class: "chart-legend" }, svg, "Dynamic");
+      el("rect", { x: 230, y: 12, width: 14, height: 10, rx: 2, fill: C.agentSoft, stroke: C.agent }, svg);
+      el("text", { x: 251, y: 22, class: "chart-legend" }, svg, "LLM agent");
       PANELS.forEach((pn, k) => {
+        if (!pn.items.length) return;
         const Y = (v) => top + PH * (1 - v / pn.max), slot = pn.w / pn.items.length, xs = (j) => pn.x0 + slot * (j + 0.5);
         el("text", { x: pn.x0 + pn.w / 2, y: top - 24, "text-anchor": "middle", class: "chart-label" }, svg, pn.title);
+        pn.items.forEach((a, j) => {
+          if (a.agent) el("rect", { x: xs(j) - slot / 2 + 4, y: top - 12, width: slot - 8, height: PH + 62, rx: 6, fill: C.agentSoft }, svg);
+        });
         pn.ticks.forEach((t) => {
           el("line", { x1: pn.x0, x2: pn.x0 + pn.w, y1: Y(t), y2: Y(t), stroke: t === 0 ? C.strong : C.line }, svg);
           el("text", { x: pn.x0 - 8, y: Y(t) + 4, "text-anchor": "end", class: "chart-tick" }, svg, t);
@@ -480,33 +492,33 @@
         pn.items.forEach((a, j) => {
           const x = xs(j), g = el("g", {}, svg), delay = 150 + k * 160 + j * 140;
           el("rect", { x: x - slot / 2, y: top - 10, width: slot, height: PH + 58, fill: "transparent" }, g);
-          svgName(g, pn.kind === "success" ? a.label : a.short, x, Y0 + 22, { "text-anchor": "middle", class: "chart-label" });
+          svgName(g, a.label, x, Y0 + 22, { "text-anchor": "middle", class: "chart-label" });
+          el("text", { x, y: Y0 + 40, "text-anchor": "middle", class: "chart-tick", fill: a.agent ? C.agent : undefined }, g, a.sub);
           if (pn.kind === "success") {
-            el("text", { x, y: Y0 + 40, "text-anchor": "middle", class: "chart-tick" }, g, `${a.cases} cases`);
             const band = el("rect", { x: x - 9, y: Y(0), width: 18, height: 0, fill: C.accent, opacity: 0.12 }, g);
             const c = el("circle", { cx: x, cy: Y(0), r: 6, fill: C.bg, stroke: C.muted, "stroke-width": 2.2 }, g);
             const sq = el("rect", { x: x - 5.5, y: Y(0) - 5.5, width: 11, height: 11, fill: C.accent }, g);
             const labs = el("g", {}, g);
-            if (a.base > 0) {
-              el("text", { x: x - 16, y: Y(a.base) + 5, "text-anchor": "end", class: "chart-value", fill: C.muted }, labs, num(a.base));
-              el("text", { x: x - 16, y: Y(a.dyn) + 5, "text-anchor": "end", class: "chart-value", fill: C.accent }, labs, num(a.dyn));
-              el("text", { x: x + 17, y: (Y(a.base) + Y(a.dyn)) / 2 + 5, class: "chart-value chart-strong", fill: C.accent }, labs, num(a.delta));
-            } else el("text", { x, y: Y(0) - 16, "text-anchor": "middle", class: "chart-value", fill: C.muted }, labs, "completes no task");
+            el("text", { x: x - 16, y: Y(a.base) + (a.base >= a.dyn ? -1 : 11), "text-anchor": "end", class: "chart-value", fill: C.muted }, labs, num(a.base));
+            el("text", { x: x - 16, y: Y(a.dyn) + (a.base >= a.dyn ? 11 : -1), "text-anchor": "end", class: "chart-value", fill: C.accent }, labs, num(a.dyn));
+            el("text", { x: x + 17, y: (Y(a.base) + Y(a.dyn)) / 2 + 5, class: "chart-value chart-strong", fill: C.accent }, labs, num(a.delta));
             const set = (t) => {
               const yb = Y(a.base * t), yd = Y(a.dyn * t);
               c.setAttribute("cy", yb); sq.setAttribute("y", yd - 5.5);
               band.setAttribute("y", Math.min(yb, yd)); band.setAttribute("height", Math.abs(yd - yb));
             };
             if (animate && !REDUCE) { labs.style.opacity = 0; tween(800, set, delay); tween(300, (t) => (labs.style.opacity = t), delay + 780); } else set(1);
-            hoverable(g, tip, `<strong>${htmlName(a.label)}</strong> <span class="tip-muted">${a.cases} cases</span><br>Base ${num(a.base)}% → Dynamic ${num(a.dyn)}%<br><span class="tip-accent">Change ${num(a.delta)} pp</span> <span class="tip-muted">(${a.lost} lost, ${a.gained} gained)</span><br><span class="tip-muted">${a.note}</span>`);
+            hoverable(g, tip, `<strong>${htmlName(a.label)}</strong> <span class="tip-muted">${esc(a.sub)}, 8,000 pairs</span><br>Base ${num(a.base)}% → Dynamic ${num(a.dyn)}%<br><span class="tip-accent">Change ${num(a.delta)} pp</span> <span class="tip-muted">(${a.lost} lost, ${a.gained} gained)</span><br><span class="tip-muted">${a.note}</span>`);
           } else {
             const v = a[pn.kind];
-            const stem = el("line", { x1: x, x2: x, y1: Y(0), y2: Y(0), stroke: C.fg, "stroke-width": 2.4 }, g);
-            const dot = el("circle", { cx: x, cy: Y(0), r: 6.5, fill: C.fg }, g);
-            const lab = el("text", { x: x + 13, y: Y(v) + 5, class: "chart-value chart-strong" }, g, pn.fmt(v));
+            const stem = el("line", { x1: x, x2: x, y1: Y(0), y2: Y(0), stroke: a.agent ? C.agent : C.fg, "stroke-width": 2.4 }, g);
+            const dot = el("circle", { cx: x, cy: Y(0), r: 6.5, fill: a.agent ? C.agent : C.fg }, g);
+            const lab = el("text", { x: x + 12, y: Y(v) - 8, class: "chart-value chart-strong" }, g, pn.fmt(v));
             const set = (t) => { const y = Y(v * t); stem.setAttribute("y1", y); dot.setAttribute("cy", y); };
             if (animate && !REDUCE) { lab.style.opacity = 0; tween(800, set, delay); tween(300, (t) => (lab.style.opacity = t), delay + 780); } else set(1);
-            hoverable(g, tip, `<strong>${htmlName(a.label)}</strong><br>${a.calls} Astra calls, ${a.tokens.toFixed(1)}k tokens and ${a.time} s of reasoning per episode`);
+            hoverable(g, tip, pn.kind === "minutes"
+              ? `<strong>${htmlName(a.label)}</strong> <span class="tip-muted">${esc(a.sub)}</span><br>Median ${pn.fmt(v)} min per episode, start to finish, as run on LIBERO-MAX`
+              : `<strong>${htmlName(a.label)}</strong> <span class="tip-muted">${esc(a.sub)}</span><br>About $${a.cost.toFixed(2)} of API calls per pair; $${Math.round(a.total / 1000)}k and ${num(a.hours)} hours for all 8,000 pairs on 100 parallel workers`);
           }
         });
       });
@@ -849,8 +861,10 @@
   }
 
   /* ------------------------------------------------------------------ leaderboards: LIBERO-MAX and Lite, ranked by Dynamic success */
+  // the track spans 10-100% so that small gaps stay visible; the lowest value on either board (SmolVLA, 15.0) still fits
+  const AX_LO = 10, AX_HI = 100, pos = (v) => (Math.min(AX_HI, Math.max(AX_LO, v)) - AX_LO) / (AX_HI - AX_LO) * 100;
   function boardRows(track) {
-    return P.map((p) => (track === "max"
+    return P.concat(AGENTS).map((p) => (track === "max"
       ? { p, base: p.base, dyn: p.dyn, delta: p.delta, ci: true }
       : { p, base: p.lite.lite_base, dyn: p.lite.lite_dyn, delta: p.lite.lite_gap, ci: false }))
       .sort((a, b) => b.dyn - a.dyn || b.base - a.base);
@@ -858,6 +872,11 @@
   const GITHUB_MARK = '<svg class="lb-gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
   const repoOf = (url) => String(url || "").replace(/^https:\/\/github\.com\//, "");
   function policyLink(p) {
+    // agents carry their harness in the name, "Model (Harness, effort)"; it may wrap only before the parenthesis
+    if (p.harness) {
+      const [model, rest] = p.name.split(" (").map((x) => esc(x.replace(/ /g, "\u00a0")));
+      return `<span class="lb-name">${model}${rest ? ` <span class="lb-paren">(${rest}</span>` : ""}</span>`;
+    }
     if (!p.code) return `<span class="lb-name">${htmlName(p.name)}</span>`;
     return `<a class="lb-link" href="${esc(p.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.code))} on GitHub"><span class="lb-name">${htmlName(p.name)}</span>${GITHUB_MARK}</a>`;
   }
@@ -875,21 +894,21 @@
         scroll.setAttribute("aria-label", `${track === "max" ? "LIBERO-MAX" : "LIBERO-MAX Lite"} leaderboard; scroll for all ${rows.length} policies`);
         const table = document.createElement("table");
         table.className = "lb-table";
-        table.innerHTML = '<thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Policy</th><th scope="col" class="lb-spark-cell"><span class="lb-axis"><span>0</span><span>50</span><span>100</span></span></th><th scope="col">Dynamic</th><th scope="col">Base</th><th scope="col">Δ</th></tr></thead>';
+        table.innerHTML = `<thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Policy</th><th scope="col" class="lb-spark-cell"><span class="lb-axis"><span>${AX_LO}</span><span>${AX_LO + (AX_HI - AX_LO) / 3}</span><span>${AX_LO + 2 * (AX_HI - AX_LO) / 3}</span><span>${AX_HI}</span></span></th><th scope="col">Dynamic</th><th scope="col">Base</th><th scope="col">Δ</th></tr></thead>`;
         const tb = document.createElement("tbody");
         rows.forEach((r, i) => {
           const tr = document.createElement("tr");
-          tr.className = "lb-row" + (i < 3 ? " lb-top" : "");
+          tr.className = "lb-row" + (i < 3 ? " lb-top" : "") + (r.p.harness ? " lb-agent" : "");
           tr.innerHTML = `<td class="lb-rank">${i + 1}</td><td class="lb-policy">${policyLink(r.p)}<span class="lb-fam">${esc(r.p.family)}</span></td>`
             + '<td class="lb-spark-cell"><span class="lb-track"><span class="lb-gap"></span><span class="lb-b"></span><span class="lb-d"></span></span></td>'
             + `<td class="lb-dyn">${num(r.dyn)}</td><td class="lb-base">${num(r.base)}</td><td class="lb-delta">${num(r.delta)}</td>`;
           const gap = tr.querySelector(".lb-gap"), b = tr.querySelector(".lb-b"), d = tr.querySelector(".lb-d");
-          b.style.left = r.base + "%";
+          b.style.left = pos(r.base) + "%";
           const set = (t) => {
             const x = r.base + (r.dyn - r.base) * t;
-            d.style.left = x + "%";
-            gap.style.left = x + "%";
-            gap.style.width = Math.max(0, r.base - x) + "%";
+            d.style.left = pos(x) + "%";
+            gap.style.left = pos(x) + "%";
+            gap.style.width = Math.max(0, pos(r.base) - pos(x)) + "%";
           };
           if (animate && !REDUCE) {
             set(0);
@@ -905,6 +924,7 @@
             + `Dynamic ${num(r.dyn)}%${r.ci ? ` <span class="tip-muted">${interval(P_.dyn_ci)}</span>` : ""}<br>`
             + `Base ${num(r.base)}%${r.ci ? ` <span class="tip-muted">${interval(P_.base_ci)}</span>` : ""}<br>`
             + `<span class="tip-accent">Change ${num(r.delta)} pp</span>${r.ci ? ` <span class="tip-muted">${interval(P_.delta_ci)}</span>` : ""}`
+            + (P_.harness ? `<br><span class="tip-muted">Zero-shot in ${esc(P_.harness)} at ${esc(P_.effort)} effort. The simulator waits while it reasons (median ${num(P_.minutes_per_episode)} min per episode).</span>` : "")
             + (o ? `<br><span class="tip-muted">${otherName}: rank ${o.rank}, ${num(o.dyn)}% Dynamic</span>` : "")
             + (P_.code ? `<br><span class="tip-muted">Code: github.com/${esc(repoOf(P_.code))}</span>` : ""), null, null, false);
           tb.appendChild(tr);
