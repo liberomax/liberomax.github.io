@@ -885,10 +885,7 @@
     return [model, effort, harness];
   }
   const familyLabel = (p) => (p.harness && agentParts(p)[2] ? `${p.family} (${agentParts(p)[2]})` : p.family);
-  // a fine-tune credits its base model on the family line, linked to the base model's own code
-  const familyHtml = (p) => (p.base_model
-    ? `${esc(p.family)} · base: <a class="lb-credit" href="${esc(p.base_model.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.base_model.code))} on GitHub">${esc(p.base_model.name)} (${esc(p.base_model.org)})</a>`
-    : esc(familyLabel(p)));
+  const familyHtml = (p) => esc(familyLabel(p));
   function policyLink(p) {
     // agents are named "Model (effort, Harness)": the effort stays with the model, the harness goes on the family line
     if (p.harness) {
@@ -899,7 +896,10 @@
     const [model, rest] = p.name.split(" (");
     const nameHtml = htmlName(model) + (rest ? ` <span class="lb-paren">(${esc(rest)}</span>` : "");
     if (!p.code) return `<span class="lb-name">${nameHtml}</span>`;
-    return `<a class="lb-link" href="${esc(p.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.code))} on GitHub"><span class="lb-name">${nameHtml}</span>${GITHUB_MARK}</a>`;
+    // a fine-tune links its own code and, with a second GitHub mark, its base model's code
+    const own = `<a class="lb-link" href="${esc(p.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.code))} on GitHub${p.base_model ? " (our LIBERO fine-tune)" : ""}"><span class="lb-name">${nameHtml}</span>${GITHUB_MARK}</a>`;
+    if (!p.base_model) return own;
+    return `${own}<a class="lb-link lb-link-base" href="${esc(p.base_model.code)}" target="_blank" rel="noreferrer" title="${esc(repoOf(p.base_model.code))} on GitHub (${esc(p.base_model.name)} by ${esc(p.base_model.org)})" aria-label="${esc(p.base_model.name)} by ${esc(p.base_model.org)} on GitHub">${GITHUB_MARK}</a>`;
   }
   function chartBoard(track) {
     return function (frame) {
@@ -949,7 +949,7 @@
             + (P_.base_model ? `<br><span class="tip-muted">Our LIBERO fine-tune of ${esc(P_.base_model.org)}&rsquo;s ${esc(P_.base_model.name)} (github.com/${esc(repoOf(P_.base_model.code))})</span>` : "")
             + (P_.released ? `<br><span class="tip-muted">Released ${esc(fmtMonth(P_.released))} (${esc(P_.released_src)})</span>` : "")
             + (o ? `<br><span class="tip-muted">${otherName}: rank ${o.rank}, ${num(o.dyn)}% Dynamic</span>` : "")
-            + (P_.code ? `<br><span class="tip-muted">Code: github.com/${esc(repoOf(P_.code))}</span>` : ""), null, null, false);
+            + (P_.code ? `<br><span class="tip-muted">Code: github.com/${esc(repoOf(P_.code))}${P_.base_model ? ` (fine-tune), github.com/${esc(repoOf(P_.base_model.code))} (${esc(P_.base_model.name)})` : ""}</span>` : ""), null, null, false);
           tb.appendChild(tr);
         });
         table.appendChild(tb);
