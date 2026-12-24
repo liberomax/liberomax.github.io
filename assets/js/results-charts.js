@@ -449,34 +449,36 @@
     return { draw };
   }
 
-  /* ------------------------------------------------------------------ LLM agents (GPT-6 Astra in Codex, Claude Opus 5.5 in Claude Code):
+  /* ------------------------------------------------------------------ LLM agents (GPT-6 Astra and GPT-6 Luna in Codex, Claude Opus 5.5 in Claude Code):
      success on all 8,000 pairs next to the two best policies, median minutes per episode, and API cost per pair */
   const policyById = (id) => P.find((p) => p.id === id);
-  const ASTRA_AGENT = AGENTS.find((a) => a.id === "GPT-6-Astra-Codex"), OPUS_AGENT = AGENTS.find((a) => a.id === "Claude-Opus-5.5-ClaudeCode");
+  const ASTRA_AGENT = AGENTS.find((a) => a.id === "GPT-6-Astra-Codex"), OPUS_AGENT = AGENTS.find((a) => a.id === "Claude-Opus-5.5-ClaudeCode"),
+    LUNA_AGENT = AGENTS.find((a) => a.id === "GPT-6-Luna-Codex");
   // the narrow panels use short agent labels; tooltips give the full name
-  const SHORT = { "GPT-6 Astra": "GPT-6 Astra", "Claude Opus 5.5": "Opus 5.5" };
+  const SHORT = { "GPT-6 Astra": "GPT-6 Astra", "Claude Opus 5.5": "Opus 5.5", "GPT-6 Luna": "GPT-6 Luna" };
   const ASTRA = [
     [policyById("MolmoAct2"), "MolmoAct2", "VLA", "The policy with the highest Dynamic success."],
     [policyById("pi0.5"), "π0.5", "VLA", "π<sub>0.5</sub> on the same 8,000 pairs."],
     [ASTRA_AGENT, "GPT-6 Astra", "(xhigh, Codex)", "Zero-shot in Codex CLI 0.179.0 at xhigh reasoning effort, writing code against a small robot API. The simulator waits while it reasons."],
     [OPUS_AGENT, "Claude Opus 5.5", "(xhigh, Claude Code)", "Zero-shot in Claude Code 2.1.353 at xhigh effort, writing code against the same robot API. The simulator waits while it reasons."],
+    [LUNA_AGENT, "GPT-6 Luna", "(xhigh, Codex)", "OpenAI&rsquo;s low-cost model, zero-shot in the same Codex harness (0.179.0) at the same xhigh effort as GPT-6 Astra. It gives up in 81% of its episodes."],
   ].filter((x) => x[0]).map(([p, label, sub, note]) => ({ label, sub, note, agent: !!p.harness, base: p.base, dyn: p.dyn, delta: p.delta, lost: p.regressed, gained: p.gained }));
   const MINUTES = (D.episode_minutes || []).map((m) => {
     const agent = m.family === "LLM agent";
     const short = m.model.split(" (")[0];
     return { label: agent ? (SHORT[short] || short) : m.model, sub: agent ? "(xhigh)" : m.family, full: agent ? m.model : null, agent, minutes: m.minutes };
   });
-  const COST = [ASTRA_AGENT, OPUS_AGENT].filter(Boolean).map((a) => ({ label: SHORT[a.short] || a.short, sub: "(xhigh)", full: a.name, agent: true, cost: a.usd_per_pair, total: a.usd_total }));
+  const COST = [ASTRA_AGENT, OPUS_AGENT, LUNA_AGENT].filter(Boolean).map((a) => ({ label: SHORT[a.short] || a.short, sub: "(xhigh)", full: a.name, agent: true, cost: a.usd_per_pair, total: a.usd_total }));
   function chartAstra(frame) {
     const box = frame.querySelector(".chart"), tip = makeTip(frame);
-    const W = 1280, H = 326, top = 78, PH = 186, Y0 = top + PH;
+    const W = 1500, H = 326, top = 78, PH = 186, Y0 = top + PH;
     const PANELS = [
-      { kind: "success", title: "Task success (%), all 8,000 pairs", x0: 56, w: 480, items: ASTRA, max: 100, ticks: [0, 20, 40, 60, 80, 100] },
-      { kind: "minutes", title: "Median minutes per episode", x0: 600, w: 440, items: MINUTES, max: 8, ticks: [0, 2, 4, 6, 8], fmt: (v) => v.toFixed(v < 1 ? 2 : 1) },
-      { kind: "cost", title: "API cost per pair", x0: 1098, w: 170, items: COST, max: 6, ticks: [0, 2, 4, 6], fmt: (v) => "$" + v.toFixed(2) },
+      { kind: "success", title: "Task success (%), all 8,000 pairs", x0: 56, w: 540, items: ASTRA, max: 100, ticks: [0, 20, 40, 60, 80, 100] },
+      { kind: "minutes", title: "Median minutes per episode", x0: 660, w: 540, items: MINUTES, max: 12, ticks: [0, 3, 6, 9, 12], fmt: (v) => v.toFixed(v < 1 ? 2 : 1) },
+      { kind: "cost", title: "API cost per pair", x0: 1258, w: 232, items: COST, max: 6, ticks: [0, 2, 4, 6], fmt: (v) => "$" + v.toFixed(2) },
     ];
     function draw(animate) {
-      const svg = newSvg(box, W, H, "Two LLM agents, GPT-6 Astra (xhigh) in Codex and Claude Opus 5.5 (xhigh) in Claude Code, compared with policies: Base and Dynamic success on 8,000 pairs, median minutes per episode, and each agent's API cost per pair");
+      const svg = newSvg(box, W, H, "Three LLM agents, Claude Opus 5.5 (xhigh) in Claude Code and GPT-6 Astra and GPT-6 Luna (xhigh) in Codex, compared with policies: Base and Dynamic success on 8,000 pairs, median minutes per episode, and each agent's API cost per pair");
       el("circle", { cx: 70, cy: 17, r: 5, fill: C.bg, stroke: C.muted, "stroke-width": 2 }, svg);
       el("text", { x: 81, y: 22, class: "chart-legend" }, svg, "Base");
       el("rect", { x: 131, y: 12, width: 10, height: 10, fill: C.accent }, svg);
@@ -867,7 +869,7 @@
 
   /* ------------------------------------------------------------------ leaderboards: LIBERO-MAX and Lite, ranked by Dynamic success */
   // the track spans 10-100% so that small gaps stay visible; the lowest value on either board (SmolVLA, 15.0) still fits
-  const AX_LO = 10, AX_HI = 100, pos = (v) => (Math.min(AX_HI, Math.max(AX_LO, v)) - AX_LO) / (AX_HI - AX_LO) * 100;
+  const AX_LO = 0, AX_HI = 100, AX_TICKS = [0, 25, 50, 75, 100], pos = (v) => (Math.min(AX_HI, Math.max(AX_LO, v)) - AX_LO) / (AX_HI - AX_LO) * 100;
   function boardRows(track) {
     return P.concat(ADDED, AGENTS).map((p) => (track === "max"
       ? { p, base: p.base, dyn: p.dyn, delta: p.delta, ci: true }
@@ -915,7 +917,7 @@
         scroll.setAttribute("aria-label", `${track === "max" ? "LIBERO-MAX" : "LIBERO-MAX Lite"} leaderboard; scroll for all ${rows.length} policies`);
         const table = document.createElement("table");
         table.className = "lb-table";
-        table.innerHTML = `<thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Policy</th><th scope="col" class="lb-rel">Released</th><th scope="col" class="lb-spark-cell"><span class="lb-axis"><span>${AX_LO}</span><span>${AX_LO + (AX_HI - AX_LO) / 3}</span><span>${AX_LO + 2 * (AX_HI - AX_LO) / 3}</span><span>${AX_HI}</span></span></th><th scope="col">Dynamic</th><th scope="col">Base</th><th scope="col">Δ</th></tr></thead>`;
+        table.innerHTML = `<thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">Policy</th><th scope="col" class="lb-rel">Released</th><th scope="col" class="lb-spark-cell"><span class="lb-axis" style="display:block;position:relative;height:1.3em">${AX_TICKS.map((t, i) => `<span style="position:absolute;left:${pos(t)}%;transform:translateX(${i === 0 ? 0 : i === AX_TICKS.length - 1 ? -100 : -50}%)">${t}</span>`).join("")}</span></th><th scope="col">Dynamic</th><th scope="col">Base</th><th scope="col">Δ</th></tr></thead>`;
         const tb = document.createElement("tbody");
         rows.forEach((r, i) => {
           const tr = document.createElement("tr");
